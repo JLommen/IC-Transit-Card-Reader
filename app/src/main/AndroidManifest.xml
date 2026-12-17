@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.NFC" />
-    <!-- FeliCa (NFC-F) is required to read Suica and other Japanese transit IC cards. -->
-    <uses-feature android:name="android.hardware.nfc" android:required="true" />
+    <!-- FeliCa (NFC-F) is required to read Suica and other Japanese transit IC cards. The app has
+         nothing to offer without NFC, so app stores should not offer it to phones that lack it. -->
+    <uses-feature
+        android:name="android.hardware.nfc"
+        android:required="true"
+        tools:ignore="UnnecessaryRequiredFeature" />
 
     <application
         android:allowBackup="true"

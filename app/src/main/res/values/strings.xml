@@ -1,6 +1,32 @@
 <resources>
     <string name="app_name">IC Balance</string>
-    <string name="prompt_tap_card">Hold your Suica card against the back of the phone</string>
-    <string name="nfc_unavailable">This device does not have NFC</string>
-    <string name="nfc_disabled">NFC is turned off. Turn it on in Settings.</string>
+
+    <!-- Status area -->
+    <string name="prompt_tap_card">Hold your IC card against the back of the phone</string>
+    <string name="prompt_tap_again">Tap a card to read it again</string>
+    <string name="status_reading">Reading… keep the card still</string>
+    <string name="nfc_unavailable">This phone doesn\'t have NFC, so it can\'t read IC cards.</string>
+    <string name="nfc_disabled">NFC is turned off.</string>
+    <string name="open_nfc_settings">Open NFC settings</string>
+
+    <!-- Errors: say what happened and what to do next -->
+    <string name="error_card_removed">The card moved away too soon. Hold it still against the phone and try again.</string>
+    <string name="error_not_transit_card">This card isn\'t a supported transit IC card.</string>
+    <string name="error_no_balance">Couldn\'t read the balance from this card.</string>
+    <string name="error_communication">Couldn\'t read the card. Hold it still against the phone and try again.</string>
+
+    <!-- Result -->
+    <string name="balance_label">Balance</string>
+    <string name="read_at_time">Read at %1$s</string>
+    <string name="recent_activity">Recent activity</string>
+    <string name="balance_after">Balance %1$s</string>
+    <string name="unknown_date">Unknown date</string>
+
+    <!-- Transaction kinds -->
+    <string name="kind_train">Train</string>
+    <string name="kind_bus">Bus</string>
+    <string name="kind_charge">Charge</string>
+    <string name="kind_purchase">Purchase</string>
+    <string name="kind_card_issued">Card issued</string>
+    <string name="kind_other">Other</string>
 </resources>
