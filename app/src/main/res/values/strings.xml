@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">IC Balance</string>
+    <string name="prompt_tap_card">Hold your Suica card against the back of the phone</string>
+    <string name="nfc_unavailable">This device does not have NFC</string>
+    <string name="nfc_disabled">NFC is turned off. Turn it on in Settings.</string>
+</resources>
