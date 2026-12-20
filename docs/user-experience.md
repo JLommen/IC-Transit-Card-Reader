@@ -49,9 +49,11 @@ reports without special treatment (see open questions).
    the error is shown above it, and the result is labelled with when it was read.
 4. **Every error tells the user what to do next.** "Hold the card still and try
    again", not "IOException".
-5. **Nothing leaves the device and nothing is stored.** Results live in memory
-   only. The card's serial number (IDm) is used to talk to the card and is
-   never displayed or saved.
+5. **Nothing leaves the app unless the user exports it.** Results live in memory
+   only, and the app has no network access. The one exception is **Export CSV**
+   on the Card data screen, which writes to a file the user chooses. The card's serial number (IDm) is used to talk to the card and is
+   never logged. It appears only on the Card data screen, which the user opens
+   on purpose to see it, and in files exported from there.
 6. **Amounts are never guessed.** Transaction amounts come from the difference
    between consecutive balances recorded on the card, not from decoding
    transaction types. Type labels are best effort; numbers are exact.
@@ -62,7 +64,7 @@ reports without special treatment (see open questions).
 | --- | --- |
 | Launcher icon | Screen shows NFC state and the prompt to tap a card. |
 | Tapping a card while the app is closed (phone unlocked) | Android opens the app (via the `NfcF` tech filter) and the card is read immediately. Android may first ask which app to use if others also handle FeliCa. |
-| Tapping a card while the app is open | Read directly by the app's reader mode, with no system chooser. |
+| Tapping a card while the app is open | Read directly by the app's reader mode, with no system chooser. How much is read depends on the visible screen (see "Card data screen"). |
 
 ## The process loop
 
@@ -145,6 +147,67 @@ without it. The "No NFC hardware" state still exists for sideloaded installs.
 Not shown in the first version: station names (needs a large station-code
 database), card brand (Suica vs PASMO is not reliably stored on the card),
 or the card number.
+
+## Card data screen
+
+For curiosity and debugging: shows everything the card reveals without a key.
+Opened with **Card data** in the top bar of the balance screen; the back arrow
+or back gesture returns. The app always starts on the balance screen.
+
+The visible screen decides how a tapped card is read:
+
+| Screen | What is read | Cost |
+| --- | --- | --- |
+| Balance | The history service only | About 5 commands |
+| Card data | Every system on the card, its list of services, and every block of each service that needs no key | One command per service just to list them, plus the blocks; often 100 or more |
+
+The balance read must never do the extra work of the full read. Each screen
+keeps its own last result, so switching does not lose either; after switching,
+tap the card again to read what the new screen shows.
+
+The loop, states, errors and haptics are the same as on the balance screen,
+except that:
+
+- Any FeliCa card works, not only transit cards.
+- The prompt asks the user to keep the card in place until the phone vibrates,
+  because the read is long enough to be interrupted by a quick tap.
+- A read that is interrupted shows an error, never a partial result.
+
+A result shows how many commands the read took and how long, a checksum of the
+read (below), then for each
+system: its code, IDm and PMm, each readable service with its blocks as hex,
+and the codes of the services that are locked. Usage history and ticket gate
+entries are also described in words. Other services are shown as bytes only,
+because their layout is not well documented. Cards that won't list their
+services are tried for the known transit services, and the screen says so.
+
+### CSV export
+
+Once a card has been read, **Export CSV** appears in the top bar. It opens
+Android's own save dialog, so the app needs no storage permission, and a short
+message confirms whether the file was saved.
+
+The file has one row per block, including unused ones, with the raw bytes and,
+where the layout is known, the decoded event, date, time, amount, balance, fare
+and sequence number. Locked and refused services get one row each. Values do
+not depend on the phone's language: dates are ISO, amounts are plain numbers.
+The file contains the card's IDm and travel history, as the screen does.
+
+### Checksum
+
+The screen and the file (column `read_sha256`, the same on every row) carry a
+SHA-256 checksum of the whole read. It covers only what came from the card, not
+the time of reading or the decoded values, so reading an unchanged card again
+gives the same checksum, and using the card changes it. It shows whether two
+reads match and whether an exported file was altered by accident. It is not a
+signature: someone who edits a file can also recompute it.
+
+It is calculated over the columns `system`, `idm`, `pmm`, `service`, `access`,
+`block` and `hex` of every row, so a file can be checked with:
+
+```
+tail -n +2 FILE.csv | tr -d '\r' | cut -d, -f1-4,7-9 | sha256sum
+```
 
 ## Accessibility
 

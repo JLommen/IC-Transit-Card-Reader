@@ -22,6 +22,44 @@
     <string name="balance_after">Balance %1$s</string>
     <string name="unknown_date">Unknown date</string>
 
+    <!-- Card data: everything the card reveals without a key -->
+    <string name="card_data_title">Card data</string>
+    <string name="back">Back</string>
+    <string name="export_csv">Export CSV</string>
+    <string name="export_saved">Card data saved</string>
+    <string name="export_failed">Couldn\'t save the card data. Read the card again and retry.</string>
+    <string name="prompt_tap_card_data">Hold a card against the back of the phone and keep it there until the phone vibrates</string>
+    <string name="status_reading_card_data">Reading everything… keep the card still</string>
+    <string name="card_data_summary">Read at %1$s · %2$d commands in %3$.1f s</string>
+    <string name="checksum_label">Checksum of this read (SHA-256)</string>
+    <string name="system_heading">System %1$s</string>
+    <string name="system_transit">Shared transit system</string>
+    <string name="system_common">Common area</string>
+    <string name="system_ids">IDm %1$s\nPMm %2$s</string>
+    <string name="system_incomplete">This card wouldn\'t list its contents, so only known services were tried.</string>
+    <string name="no_open_services">Nothing here can be read without a key.</string>
+    <string name="service_heading">%1$s · %2$s</string>
+    <string name="service_history">Usage history</string>
+    <string name="service_gates">Ticket gate log</string>
+    <string name="service_sf_entry">Gate entry record</string>
+    <string name="service_attributes">Card attributes</string>
+    <string name="service_unknown">Unknown contents</string>
+    <string name="service_unreadable">The card refused to send this.</string>
+    <string name="type_random_rw">Records, writable without a key</string>
+    <string name="type_random_ro">Records, read-only</string>
+    <string name="type_cyclic_rw">Log, writable without a key</string>
+    <string name="type_cyclic_ro">Log, read-only</string>
+    <string name="type_purse_rw">Stored amount, writable without a key</string>
+    <string name="type_purse_ro">Stored amount, read-only</string>
+    <string name="type_unknown">Unknown type</string>
+    <string name="empty_block">%1$d: all zeros</string>
+    <string name="empty_blocks">%1$d–%2$d: all zeros</string>
+    <string name="locked_services">Locked, need the issuer\'s key (%1$d)</string>
+    <string name="decoded_history">%1$s · %2$s · balance %3$s · no. %4$d</string>
+    <string name="decoded_gate">%1$s · %2$s · fare %3$s</string>
+    <string name="gate_entry">Entered</string>
+    <string name="gate_exit">Left</string>
+
     <!-- Transaction kinds -->
     <string name="kind_train">Train</string>
     <string name="kind_bus">Bus</string>

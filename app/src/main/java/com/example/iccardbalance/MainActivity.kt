@@ -12,13 +12,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
-import com.example.iccardbalance.ui.BalanceRoute
+import com.example.iccardbalance.ui.AppRoute
 import com.example.iccardbalance.ui.theme.IcCardBalanceTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Hosts the balance screen and owns the NFC lifecycle: reader mode is on only while the
+ * Hosts the screens and owns the NFC lifecycle: reader mode is on only while the
  * activity is resumed. See docs/user-experience.md for the behaviour this implements.
  */
 class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
 
         setContent {
             IcCardBalanceTheme {
-                BalanceRoute(viewModel, onOpenNfcSettings = ::openNfcSettings)
+                AppRoute(viewModel, onOpenNfcSettings = ::openNfcSettings)
             }
         }
 
