@@ -13,9 +13,11 @@ class FelicaTest {
     }
 
     @Test
-    fun `polling response yields IDm`() {
-        val response = bytes(0x12, 0x01) + idm + ByteArray(8)
-        assertArrayEquals(idm, Felica.parsePollingResponse(response))
+    fun `polling response yields IDm and PMm`() {
+        val pmm = ByteArray(8) { (it + 0x20).toByte() }
+        val response = Felica.parsePollingResponse(bytes(0x12, 0x01) + idm + pmm)
+        assertArrayEquals(idm, response.idm)
+        assertArrayEquals(pmm, response.pmm)
     }
 
     @Test
@@ -66,6 +68,36 @@ class FelicaTest {
     fun `request system code response lists codes big-endian`() {
         val response = bytes(0x0F, 0x0D) + idm + bytes(0x02, 0xFE, 0x00, 0x00, 0x03)
         assertEquals(listOf(0xFE00, 0x0003), Felica.parseRequestSystemCodeResponse(response, idm))
+    }
+
+    @Test
+    fun `search service code command puts index little-endian`() {
+        assertArrayEquals(
+            bytes(0x0C, 0x0A) + idm + bytes(0x02, 0x01),
+            Felica.searchServiceCodeCommand(idm, 0x0102),
+        )
+    }
+
+    @Test
+    fun `search service code response is an area, a service, or the end`() {
+        fun parse(vararg payload: Int) =
+            Felica.parseSearchServiceCodeResponse(bytes(10 + payload.size, 0x0B) + idm + bytes(*payload), idm)
+        assertEquals(FelicaNode.Area(0x0000, 0xFFFE), parse(0x00, 0x00, 0xFE, 0xFF))
+        assertEquals(FelicaNode.Service(0x090F), parse(0x0F, 0x09))
+        assertEquals(null, parse(0xFF, 0xFF))
+    }
+
+    @Test
+    fun `service code low bits give type and whether a key is needed`() {
+        val history = FelicaNode.Service(0x090F)
+        assertEquals(ServiceType.CyclicReadOnly, history.type)
+        assertEquals(true, history.isOpen)
+        val locked = FelicaNode.Service(0x0048)
+        assertEquals(ServiceType.RandomReadWrite, locked.type)
+        assertEquals(false, locked.isOpen)
+        assertEquals(ServiceType.RandomReadOnly, FelicaNode.Service(0x008B).type)
+        assertEquals(ServiceType.PurseReadWrite, FelicaNode.Service(0x0054).type)
+        assertEquals(ServiceType.PurseReadOnly, FelicaNode.Service(0x1317).type)
     }
 
     private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }

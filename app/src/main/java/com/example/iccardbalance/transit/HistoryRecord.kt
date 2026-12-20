@@ -41,17 +41,21 @@ data class HistoryRecord(
             return HistoryRecord(
                 terminalType = block.u8(0),
                 processType = block.u8(1),
-                date = decodeDate((block.u8(4) shl 8) or block.u8(5)),
+                date = decodeTransitDate(block, 4),
                 balance = block.u8(10) or (block.u8(11) shl 8),
                 sequenceNumber = (block.u8(13) shl 8) or block.u8(14),
             )
         }
+    }
+}
 
-        private fun decodeDate(packed: Int): LocalDate? = try {
-            LocalDate.of(2000 + (packed shr 9), (packed shr 5) and 0x0F, packed and 0x1F)
-        } catch (_: DateTimeException) {
-            null
-        }
+/** Decodes the two-byte date at [offset] (7 bits year since 2000, 4 bits month, 5 bits day), or null if impossible. */
+internal fun decodeTransitDate(block: ByteArray, offset: Int): LocalDate? {
+    val packed = (block.u8(offset) shl 8) or block.u8(offset + 1)
+    return try {
+        LocalDate.of(2000 + (packed shr 9), (packed shr 5) and 0x0F, packed and 0x1F)
+    } catch (_: DateTimeException) {
+        null
     }
 }
 

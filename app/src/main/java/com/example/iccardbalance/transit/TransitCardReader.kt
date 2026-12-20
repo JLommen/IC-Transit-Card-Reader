@@ -1,7 +1,6 @@
 package com.example.iccardbalance.transit
 
-import com.example.iccardbalance.felica.Felica
-import com.example.iccardbalance.felica.FelicaStatusException
+import com.example.iccardbalance.felica.FelicaClient
 import com.example.iccardbalance.felica.FelicaTransport
 import java.io.IOException
 
@@ -22,7 +21,8 @@ class TransitCardException(val failure: TransitReadFailure) : Exception(failure.
  *
  * Blocking: call from a background thread. Transport errors propagate as [IOException].
  */
-class TransitCardReader(private val transport: FelicaTransport) {
+class TransitCardReader(transport: FelicaTransport) {
+    private val client = FelicaClient(transport)
 
     /**
      * @param tagIdm the IDm Android reported when it discovered the card
@@ -31,7 +31,7 @@ class TransitCardReader(private val transport: FelicaTransport) {
     @Throws(IOException::class, TransitCardException::class)
     fun read(tagIdm: ByteArray, tagSystemCode: Int): CardReading {
         val idm = findTransitSystem(tagIdm, tagSystemCode)
-        val records = readHistoryBlocks(idm).mapNotNull(HistoryRecord::parse)
+        val records = client.readBlocks(idm, SERVICE_HISTORY, MAX_HISTORY_BLOCKS).mapNotNull(HistoryRecord::parse)
         if (records.isEmpty()) throw TransitCardException(TransitReadFailure.NoBalance)
         return CardReading.fromHistory(records)
     }
@@ -43,40 +43,8 @@ class TransitCardReader(private val transport: FelicaTransport) {
     private fun findTransitSystem(tagIdm: ByteArray, tagSystemCode: Int): ByteArray {
         if (tagSystemCode == SYSTEM_CODE_TRANSIT) return tagIdm
 
-        val systems = Felica.parseRequestSystemCodeResponse(
-            transport.transceive(Felica.requestSystemCodeCommand(tagIdm)),
-            tagIdm,
-        )
-        if (SYSTEM_CODE_TRANSIT !in systems) throw TransitCardException(TransitReadFailure.NotTransitCard)
-        return Felica.parsePollingResponse(transport.transceive(Felica.pollingCommand(SYSTEM_CODE_TRANSIT)))
-    }
-
-    /**
-     * Reads history blocks from block 0 (newest) until the card reports there are no more
-     * or [MAX_HISTORY_BLOCKS] have been read. Cards limit how many blocks one command may
-     * request, so a failed multi-block read falls back to reading one block at a time.
-     */
-    private fun readHistoryBlocks(idm: ByteArray): List<ByteArray> {
-        val blocks = ArrayList<ByteArray>(MAX_HISTORY_BLOCKS)
-        var batchSize = INITIAL_BATCH_SIZE
-        while (blocks.size < MAX_HISTORY_BLOCKS) {
-            val first = blocks.size
-            val numbers = (first until minOf(first + batchSize, MAX_HISTORY_BLOCKS)).toList()
-            try {
-                blocks += Felica.parseReadWithoutEncryptionResponse(
-                    transport.transceive(Felica.readWithoutEncryptionCommand(idm, SERVICE_HISTORY, numbers)),
-                    idm,
-                    numbers.size,
-                )
-            } catch (e: FelicaStatusException) {
-                when {
-                    numbers.size > 1 -> batchSize = 1 // retry this range one block at a time
-                    first == 0 -> throw TransitCardException(TransitReadFailure.NoBalance)
-                    else -> break // past the last block the card keeps
-                }
-            }
-        }
-        return blocks
+        if (SYSTEM_CODE_TRANSIT !in client.requestSystemCodes(tagIdm)) throw TransitCardException(TransitReadFailure.NotTransitCard)
+        return client.poll(SYSTEM_CODE_TRANSIT).idm
     }
 
     companion object {
@@ -88,7 +56,5 @@ class TransitCardReader(private val transport: FelicaTransport) {
 
         /** Cards keep the 20 most recent transactions. */
         const val MAX_HISTORY_BLOCKS = 20
-
-        private const val INITIAL_BATCH_SIZE = 4
     }
 }
