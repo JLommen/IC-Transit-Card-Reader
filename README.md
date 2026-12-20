@@ -72,6 +72,10 @@ specification, so labels such as "Train" or "Purchase" are best effort. The
 [Metrodroid wiki](https://github.com/metrodroid/metrodroid/wiki/IC-(Japan)) is a
 good place to read more.
 
+## License
+
+[MIT](LICENSE)
+
 ## Disclaimer
 
 This is an unofficial project. It is not affiliated with or endorsed by any
