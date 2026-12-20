@@ -19,6 +19,10 @@ captures/
 *.aab
 *.keystore
 *.jks
+keystore.properties
+
+# Card exports from the app: they hold a card's serial number and travel history
+ic-card-*.csv
 
 # OS
 .DS_Store
